@@ -1,0 +1,28 @@
+# Example policy for the fake tool server in tests/fake_tool_server.py.
+#
+# Rules are checked top to bottom; the first match wins. A call that matches
+# no rule is denied. Decisions: allow, deny, approve (a human must say yes).
+version: 1
+default: deny
+approval_timeout: 60   # seconds; unanswered approvals are denied
+rules:
+  # Reads only inside the project directory. The `path` argument is resolved
+  # (.., relative paths, symlinks) before it is matched.
+  - tool: read_file
+    allow_paths: ["/workspace/project/**"]
+    decision: allow
+
+  # Fetches only from these exact hostnames.
+  - tool: fetch_url
+    allow_domains: ["docs.python.org", "api.github.com"]
+    decision: allow
+
+  # Side effects wait for a human.
+  - tool: delete_file
+    decision: approve
+  - tool: send_email
+    decision: approve
+
+  # Never.
+  - tool: run_shell
+    decision: deny
