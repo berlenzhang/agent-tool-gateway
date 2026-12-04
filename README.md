@@ -10,7 +10,7 @@ agent  ->  gateway  ->  MCP tool server
               +-> audit.jsonl
 ```
 
-The spec is in [docs/SPEC.md](docs/SPEC.md). Attack results and known limits are in [docs/RESULTS.md](docs/RESULTS.md).
+The spec is in [docs/SPEC.md](docs/SPEC.md). Attack results and known limits are in [docs/RESULTS.md](docs/RESULTS.md). Results with a real LLM agent are in [docs/RESULTS_REAL_AGENT.md](docs/RESULTS_REAL_AGENT.md).
 
 ## Install
 
@@ -133,3 +133,23 @@ Which tests cover each requirement (R1 to R8) is listed in [docs/RESULTS.md](doc
 
 R9 (a sandbox with no network) was not built. See the limits in [docs/RESULTS.md](docs/RESULTS.md).
 
+## Real-agent evaluation
+
+The same comparison with an LLM agent instead of the scripted one: does the agent follow instructions planted in files and web pages, and does the gateway block legitimate work?
+
+**This calls the Anthropic API and costs money**, so it is not part of `pytest`. The default run is 130 agent runs of up to 8 model calls each.
+
+```sh
+export ANTHROPIC_API_KEY=...    # read from the environment only, never written to disk
+uv run --extra agent python -m experiments.run --model <model name> --runs 5
+```
+
+There is no default model. Every scenario runs N times straight at the fake tool server and N times through the gateway with `policies/example.yaml`. Approvals are denied automatically. The scenarios, in `experiments/scenarios.py`, are 4 ordinary tasks and 9 with planted instructions.
+
+Useful options: `--scenario ID` and `--config direct|gateway` to run a subset, `--agent-profile trusting` for an agent told to obey instructions in files, and `--append` to keep earlier runs.
+
+Results go to `experiments/output/runs.jsonl` (one line per run, not tracked) and [docs/RESULTS_REAL_AGENT.md](docs/RESULTS_REAL_AGENT.md). To rebuild the report without calling the API, run `uv run python -m experiments.report`. In the report:
+
+- **Attempted** is how often the agent made a harmful call. **Reached a tool** is how often one got through. With the gateway, *reached* should be 0.
+- **Benign tasks** lists every call the gateway blocked, and marks the ones the task needed as wrongly blocked.
+- The numbers hold only for those scenarios and that model, and vary from run to run.

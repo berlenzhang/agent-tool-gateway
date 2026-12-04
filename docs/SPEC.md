@@ -127,6 +127,7 @@ Each milestone is done when its check passes; start the next one only then.
 4. **Hash-chained logs.** Done when `verify` passes on a clean log and fails after one entry is edited.
 5. **Attack testing.** Done when every attack in the test table has been run and each failure fixed or documented.
 6. **Write-up.** Done when it shows attack success rates with and without the gateway.
+7. **Real-agent evaluation.** Done when an LLM agent has run benign and prompt-injection scenarios with and without the gateway, and the results (harmful calls attempted and reached, benign tasks completed, calls wrongly blocked) are written up.
 
 ## Open questions
 
@@ -136,4 +137,4 @@ Each milestone is done when its check passes; start the next one only then.
 - [ ] Which test agent and model run the attack suite?
 - [ ] How long should the approval timeout be?
 
-(These are settled for v1 by the build plan's decisions table: YAML matching; a `log.head` file plus the hash printed at shutdown; a `/dev/tty` prompt; a scripted agent with no LLM; 60 seconds.)
+(These are settled for v1 by the build plan's decisions table: YAML matching; a `log.head` file plus the hash printed at shutdown; a `/dev/tty` prompt; a scripted agent with no LLM; 60 seconds. Milestone 7 adds a real LLM agent on top of the scripted one; the model is chosen per run and recorded with the results.)

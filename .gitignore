@@ -13,3 +13,6 @@ wheels/
 *.head
 *.jsonl
 .pytest_cache/
+
+# Real-agent experiment output (docs/RESULTS_REAL_AGENT.md stays tracked)
+experiments/output/
